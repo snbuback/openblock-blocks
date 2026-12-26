@@ -274,20 +274,24 @@ Blockly.Python.scrub_ = function(block, code) {
 
   var codeWithIndent = code;
   // At this step if block is not surround by a parent and it is not empty,
-  // and it is a hat block, and it is not 'event_whenmicrobitbegin' block.
+  // and it is a hat block, and it is not 'event_whenmicrobitbegin' or
+  // 'event_whenmicropythonbegin' block.
   // mean's it is in a function or it is custom function, add indent
   // at start of every line.
+  var topStackType = block.getTopStackBlock().type;
+  var isTopLevelStack = topStackType === 'event_whenmicrobitbegin' ||
+    topStackType === 'event_whenmicropythonbegin';
   if (block.getSurroundParent() === null && code !== "" && block.previousConnection !== null
-    && block.getTopStackBlock().type !== 'event_whenmicrobitbegin') {
+    && !isTopLevelStack) {
     // Add indent at start except custom function
     if (block.type !== 'procedures_definition'
       && block.type !== 'procedures_prototype') {
-      codeWithIndent = Blockly.Arduino.INDENT + codeWithIndent;
+      codeWithIndent = Blockly.Python.INDENT + codeWithIndent;
       if (commentCode !== '') {
-        commentCode = Blockly.Arduino.INDENT + commentCode;
+        commentCode = Blockly.Python.INDENT + commentCode;
       }
     }
-    codeWithIndent = codeWithIndent.replace(/\n/g, "\n" + Blockly.Arduino.INDENT);
+    codeWithIndent = codeWithIndent.replace(/\n/g, "\n" + Blockly.Python.INDENT);
     // Delet final indent
     codeWithIndent = codeWithIndent.slice(0, codeWithIndent.length - 2);
   }
